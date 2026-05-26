@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexDesk — Escritório Pessoa Filho</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e8eaf0;min-height:100vh}
+:root{
+  --bg:#0f1117;
+  --bg2:#161b27;
+  --bg3:#1e2535;
+  --bg4:#252d3f;
+  --border:#2a3347;
+  --border2:#3a4560;
+  --text:#e8eaf0;
+  --text2:#8b92a8;
+  --text3:#5a6180;
+  --accent:#6366f1;
+  --accent2:#818cf8;
+  --success:#10b981;
+  --warn:#f59e0b;
+  --danger:#ef4444;
+  --info:#38bdf8;
+}
+.app{display:flex;flex-direction:column;height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--text)}
+.logo i{color:var(--accent);font-size:20px}
+.logo span{font-size:11px;color:var(--text3);font-weight:400;margin-left:4px}
+.user-pills{display:flex;gap:6px}
+.pill{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border2);color:var(--text2);background:var(--bg3);transition:all .15s}
+.pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.main{display:flex;flex:1;overflow:hidden}
+.sidebar{width:180px;background:var(--bg2);border-right:1px solid var(--border);padding:12px 0;flex-shrink:0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .12s;border-left:2px solid transparent}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--accent2);border-left-color:var(--accent)}
+.nav-item i{font-size:16px}
+.nav-label{font-size:11px;color:var(--text3);padding:12px 16px 4px;text-transform:uppercase;letter-spacing:.8px}
+.content{flex:1;padding:20px;overflow-y:auto;background:var(--bg)}
+.page{display:none}
+.page.active{display:block}
+.section-title{font-size:16px;font-weight:500;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.btn-add{background:var(--accent);color:#fff;border:none;padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit}
+.btn-add:hover{opacity:.88}
+.btn-sm{background:var(--bg4);color:var(--text2);border:1px solid var(--border);padding:4px 10px;border-radius:5px;font-size:11px;cursor:pointer;font-family:inherit}
+.btn-sm:hover{border-color:var(--border2);color:var(--text)}
+.btn-danger{background:transparent;color:var(--danger);border:none;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:13px}
+.btn-danger:hover{background:#ef444415}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.card:hover{border-color:var(--border2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.metric-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:500;color:var(--text)}
+.metric-val.green{color:var(--success)}
+.metric-val.warn{color:var(--warn)}
+.metric-val.red{color:var(--danger)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-warn{background:#f59e0b20;color:#f59e0b}
+.badge-red{background:#ef444420;color:#ef4444}
+.badge-green{background:#10b98120;color:#10b981}
+.badge-blue{background:#38bdf820;color:#38bdf8}
+.badge-purple{background:#818cf820;color:#818cf8}
+.badge-gray{background:#ffffff10;color:var(--text2)}
+.row{display:flex;align-items:center;gap:8px}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.task-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.task-row:last-child{border-bottom:none}
+.chk{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--border2);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;background:transparent}
+.chk.done{background:var(--accent);border-color:var(--accent)}
+.task-text{font-size:13px;color:var(--text);flex:1}
+.task-text.done{text-decoration:line-through;color:var(--text3)}
+.task-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.form-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+input[type=text],input[type=date],input[type=time],select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px;color:var(--text);font-family:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--bg3)}
+.stretch{flex:1;min-width:0}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.empty{color:var(--text3);font-size:13px;text-align:center;padding:24px 0}
+.prazo-row{padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.prazo-row:last-child{border-bottom:none}
+.cliente-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;cursor:pointer}
+.cliente-card:hover{border-color:var(--accent)}
+.cliente-card h4{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
+.tag{display:inline-flex;align-items:center;padding:2px 6px;border-radius:4px;font-size:11px;background:var(--bg4);color:var(--text2);margin-right:4px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:20px;width:420px;max-width:95%}
+.modal h3{font-size:15px;font-weight:500;color:var(--text);margin-bottom:14px}
+.fin-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.fin-row:last-child{border-bottom:none}
+.audiencia-row{padding:10px 0;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start}
+.audiencia-row:last-child{border-bottom:none}
+.date-badge{background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:6px 10px;text-align:center;flex-shrink:0;min-width:52px}
+.date-badge .dia{font-size:18px;font-weight:500;color:var(--accent2)}
+.date-badge .mes{font-size:10px;color:var(--text3);text-transform:uppercase}
+.alert-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:6px;margin-bottom:6px;font-size:12px;color:var(--text2)}
+.alert-row i{font-size:15px}
+.alert-row.urgente i{color:var(--danger)}
+.alert-row.atencao i{color:var(--warn)}
+@media(max-width:600px){
+  .sidebar{width:48px}
+  .nav-item span{display:none}
+  .nav-label{display:none}
+  .grid3{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">
+      <i class="ti ti-scale"></i>
+      LexDesk
+      <span>— Escritório Pessoa Filho</span>
+    </div>
+    <div class="user-pills">
+      <div class="pill active" onclick="setUser('Douglas')">Douglas</div>
+      <div class="pill" onclick="setUser('Rayan')">Dr. Rayan</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="sidebar">
+      <div class="nav-label">Painel</div>
+      <div class="nav-item active" onclick="navTo('dashboard',this)"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+      <div class="nav-label">Módulos</div>
+      <div class="nav-item" onclick="navTo('tarefas',this)"><i class="ti ti-checkbox"></i><span>Tarefas</span></div>
+      <div class="nav-item" onclick="navTo('prazos',this)"><i class="ti ti-calendar-event"></i><span>Prazos</span></div>
+      <div class="nav-item" onclick="navTo('audiencias',this)"><i class="ti ti-gavel"></i><span>Audiências</span></div>
+      <div class="nav-item" onclick="navTo('clientes',this)"><i class="ti ti-users"></i><span>Clientes</span></div>
+      <div class="nav-item" onclick="navTo('financeiro',this)"><i class="ti ti-cash"></i><span>Financeiro</span></div>
+    </div>
+    <div class="content">
+
+      <div class="page active" id="page-dashboard">
+        <div id="alerts-container"></div>
+        <div class="grid3" id="metrics-grid"></div>
+        <div class="section-title">Próximos eventos</div>
+        <div id="dash-proximos"></div>
+      </div>
+
+      <div class="page" id="page-tarefas">
+        <div class="section-title">Tarefas
+          <button class="btn-add" onclick="openModal('tarefa')"><i class="ti ti-plus"></i>Nova</button>
+        </div>
+        <div class="card">
+          <div id="tarefa-list"></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-prazos">
+        <div class="section-title">Prazos Processuais
+          <button class="btn-add" onclick="openModal('prazo')"><i class="ti ti-plus"></i>Novo</button>
+        </div>
+        <div class="card" id="prazo-list"></div>
+      </div>
+
+      <div class="page" id="page-audiencias">
+        <div class="section-title">Audiências
+          <button class="btn-add" onclick="openModal('audiencia')"><i class="ti ti-plus"></i>Nova</button>
+        </div>
+        <div class="card" id="audiencia-list"></div>
+      </div>
+
+      <div class="page" id="page-clientes">
+        <div class="section-title">Clientes e Documentos
+          <button class="btn-add" onclick="openModal('cliente')"><i class="ti ti-plus"></i>Novo</button>
+        </div>
+        <div id="cliente-list"></div>
+      </div>
+
+      <div class="page" id="page-financeiro">
+        <div class="grid2">
+          <div class="metric"><div class="metric-label">Honorários Recebidos</div><div class="metric-val green" id="fin-rec">R$ 0,00</div></div>
+          <div class="metric"><div class="metric-label">A Receber</div><div class="metric-val warn" id="fin-pen">R$ 0,00</div></div>
+        </div>
+        <div class="section-title">Lançamentos
+          <button class="btn-add" onclick="openModal('financeiro')"><i class="ti ti-plus"></i>Lançar</button>
+        </div>
+        <div class="card" id="fin-list"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal" style="display:none" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+var _u='Douglas';
+var _data={tarefas:[],prazos:[],audiencias:[],clientes:[],financeiro:[]};
+var MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+function save(){try{localStorage.setItem('lexdesk_v2',JSON.stringify(_data))}catch(e){}}
+function load(){try{var d=localStorage.getItem('lexdesk_v2');if(d){var p=JSON.parse(d);_data.tarefas=p.tarefas||[];_data.prazos=p.prazos||[];_data.audiencias=p.audiencias||[];_data.clientes=p.clientes||[];_data.financeiro=p.financeiro||[];}}catch(e){}}
+
+load();
+
+function setUser(u){_u=u;document.querySelectorAll('.pill').forEach(function(p){p.classList.toggle('active',p.textContent===u)});}
+
+function navTo(p,el){
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active')});
+  document.querySelectorAll('.nav-item').forEach(function(x){x.classList.remove('active')});
+  document.getElementById('page-'+p).classList.add('active');
+  el.classList.add('active');
+  render();
+}
+
+function diasAte(ds){var hoje=new Date();hoje.setHours(0,0,0,0);var d=new Date(ds+'T00:00:00');return Math.round((d-hoje)/(1000*60*60*24));}
+function fmtDate(ds){if(!ds)return'—';var p=ds.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+
+function render(){renderDash();renderTarefas();renderPrazos();renderAudiencias();renderClientes();renderFinanceiro();}
+
+function renderDash(){
+  var urgP=_data.prazos.filter(function(p){var d=diasAte(p.data);return d>=0&&d<=3&&!p.ok}).length;
+  var urgA=_data.audiencias.filter(function(a){return diasAte(a.data)>=0&&diasAte(a.data)<=3}).length;
+  var tPend=_data.tarefas.filter(function(t){return!t.done}).length;
+  document.getElementById('metrics-grid').innerHTML=
+    '<div class="metric"><div class="metric-label">Tarefas pendentes</div><div class="metric-val '+(tPend>0?'warn':'')+'">'+(tPend||'0')+'</div></div>'+
+    '<div class="metric"><div class="metric-label">Prazos próximos (3d)</div><div class="metric-val '+(urgP>0?'red':'')+'">'+(urgP||'0')+'</div></div>'+
+    '<div class="metric"><div class="metric-label">Audiências (3d)</div><div class="metric-val '+(urgA>0?'warn':'')+'">'+(urgA||'0')+'</div></div>';
+  var al='';
+  _data.prazos.filter(function(p){var d=diasAte(p.data);return d>=0&&d<=5&&!p.ok}).forEach(function(p){
+    var d=diasAte(p.data);
+    al+='<div class="alert-row '+(d<=2?'urgente':'atencao')+'"><i class="ti ti-alarm"></i><b>Prazo</b> — '+p.tipo+' ('+p.cliente+') em '+fmtDate(p.data)+(d===0?' <span class="badge badge-red">hoje</span>':d===1?' <span class="badge badge-red">amanhã</span>':' <span class="badge badge-warn">'+d+'d</span>')+'</div>';
+  });
+  _data.audiencias.filter(function(a){return diasAte(a.data)>=0&&diasAte(a.data)<=5}).forEach(function(a){
+    var d=diasAte(a.data);
+    al+='<div class="alert-row '+(d<=2?'urgente':'atencao')+'"><i class="ti ti-gavel"></i><b>Audiência</b> — '+a.cliente+' em '+fmtDate(a.data)+(d===0?' <span class="badge badge-red">hoje</span>':d===1?' <span class="badge badge-red">amanhã</span>':' <span class="badge badge-warn">'+d+'d</span>')+'</div>';
+  });
+  document.getElementById('alerts-container').innerHTML=al?'<div style="margin-bottom:14px">'+al+'</div>':'';
+  var eventos=[];
+  _data.prazos.filter(function(p){return!p.ok&&diasAte(p.data)>=0}).forEach(function(p){eventos.push({data:p.data,tipo:'prazo',desc:p.tipo+' — '+p.cliente,extra:p.fase});});
+  _data.audiencias.filter(function(a){return diasAte(a.data)>=0}).forEach(function(a){eventos.push({data:a.data,tipo:'audiencia',desc:a.cliente+' ('+a.vara+')',extra:a.tipo||''});});
+  eventos.sort(function(a,b){return a.data.localeCompare(b.data)});
+  var prox='';
+  eventos.slice(0,6).forEach(function(e){
+    var d=diasAte(e.data);
+    var b=e.tipo==='prazo'?'badge-purple':'badge-blue';
+    prox+='<div class="card" style="padding:10px 14px;margin-bottom:8px"><div class="row-between"><div><span class="badge '+b+'" style="margin-right:6px">'+(e.tipo==='prazo'?'Prazo':'Audiência')+'</span><span style="font-size:13px;color:var(--text)">'+e.desc+'</span></div><div style="text-align:right"><div style="font-size:12px;color:var(--text2)">'+fmtDate(e.data)+'</div>'+(d===0?'<span class="badge badge-red">hoje</span>':d===1?'<span class="badge badge-red">amanhã</span>':'<span style="font-size:11px;color:var(--text3)">em '+d+'d</span>')+'</div></div></div>';
+  });
+  document.getElementById('dash-proximos').innerHTML=prox||'<div class="empty">Nenhum evento próximo</div>';
+}
+
+function renderTarefas(){
+  var el=document.getElementById('tarefa-list');
+  if(!_data.tarefas.length){el.innerHTML='<div class="empty">Nenhuma tarefa cadastrada</div>';return;}
+  el.innerHTML=_data.tarefas.map(function(t,i){
+    return '<div class="task-row"><div class="chk'+(t.done?' done':'')+('" onclick="toggleTask('+i+')")>'+(t.done?'<i class="ti ti-check" style="font-size:11px;color:#fff"></i>':'')+'</div><div style="flex:1"><div class="task-text'+(t.done?' done':'')+'">'+t.texto+'</div><div class="task-meta">'+(t.resp?'<i class="ti ti-user" style="font-size:11px"></i> '+t.resp+'&nbsp;&nbsp;':'')+(t.prazo?'<i class="ti ti-calendar" style="font-size:11px"></i> '+fmtDate(t.prazo):'')+'</div></div><button class="btn-danger" onclick="del(\'tarefas\','+i+')"><i class="ti ti-trash"></i></button></div>';
+  }).join('');
+}
+
+function toggleTask(i){_data.tarefas[i].done=!_data.tarefas[i].done;save();renderTarefas();renderDash();}
+
+function renderPrazos(){
+  var c=document.getElementById('prazo-list');
+  if(!_data.prazos.length){c.innerHTML='<div class="empty">Nenhum prazo cadastrado</div>';return;}
+  var sorted=[].concat(_data.prazos).map(function(p,i){return{p:p,i:i}}).sort(function(a,b){return a.p.data.localeCompare(b.p.data)});
+  c.innerHTML=sorted.map(function(x){
+    var p=x.p,i=x.i,d=diasAte(p.data);
+    var uc=p.ok?'badge-green':d<0?'badge-gray':d<=2?'badge-red':d<=7?'badge-warn':'badge-blue';
+    var ul=p.ok?'Concluído':d<0?'Vencido':d===0?'Hoje':d===1?'Amanhã':d+'d';
+    return '<div class="prazo-row"><div class="row-between"><div><span class="badge '+uc+'">'+ul+'</span> <span style="font-size:13px;font-weight:500;color:var(--text)">'+p.tipo+'</span></div><div class="row"><span style="font-size:12px;color:var(--text2)">'+fmtDate(p.data)+'</span><button class="btn-danger" onclick="del(\'prazos\','+i+')"><i class="ti ti-trash"></i></button></div></div><div style="font-size:12px;color:var(--text2);margin-top:3px"><i class="ti ti-user" style="font-size:11px"></i> '+p.cliente+' <span class="tag">'+p.nproc+'</span><span class="tag">'+p.fase+'</span></div><div class="row" style="margin-top:5px"><button class="btn-sm" onclick="togglePrazo('+i+')">'+(p.ok?'Reabrir':'Concluir')+'</button><span style="font-size:11px;color:var(--text3);margin-left:6px">Resp.: '+p.resp+'</span></div></div>';
+  }).join('');
+}
+
+function togglePrazo(i){_data.prazos[i].ok=!_data.prazos[i].ok;save();render();}
+
+function renderAudiencias(){
+  var c=document.getElementById('audiencia-list');
+  if(!_data.audiencias.length){c.innerHTML='<div class="empty">Nenhuma audiência cadastrada</div>';return;}
+  var sorted=[].concat(_data.audiencias).map(function(a,i){return{a:a,i:i}}).sort(function(x,y){return x.a.data.localeCompare(y.a.data)});
+  c.innerHTML=sorted.map(function(x){
+    var a=x.a,i=x.i,parts=a.data.split('-');
+    return '<div class="audiencia-row"><div class="date-badge"><div class="dia">'+parts[2]+'</div><div class="mes">'+MESES[parseInt(parts[1])-1]+'</div></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">'+a.cliente+'</div><div style="font-size:12px;color:var(--text2);margin-top:2px"><i class="ti ti-building" style="font-size:11px"></i> '+a.vara+(a.hora?' &nbsp;<i class="ti ti-clock" style="font-size:11px"></i> '+a.hora:'')+'</div><div style="margin-top:4px"><span class="badge badge-purple">'+a.tipo+'</span> <span style="font-size:11px;color:var(--text3)">'+a.nproc+'</span></div></div><button class="btn-danger" onclick="del(\'audiencias\','+i+')"><i class="ti ti-trash"></i></button></div>';
+  }).join('');
+}
+
+function renderClientes(){
+  var c=document.getElementById('cliente-list');
+  if(!_data.clientes.length){c.innerHTML='<div class="empty">Nenhum cliente cadastrado</div>';return;}
+  c.innerHTML=_data.clientes.map(function(cl,i){
+    var prazos=_data.prazos.filter(function(p){return p.cliente.toLowerCase()===cl.nome.toLowerCase()&&!p.ok&&diasAte(p.data)>=0}).length;
+    return '<div class="cliente-card" onclick="openCliente('+i+')"><div class="row-between"><div><h4>'+cl.nome+'</h4><div style="font-size:12px;color:var(--text2);margin-top:2px">'+cl.email+(cl.tel?' &nbsp;|&nbsp; '+cl.tel:'')+'</div></div><div class="row"><span class="badge badge-gray">'+cl.area+'</span>'+(prazos?'<span class="badge badge-warn">'+prazos+' prazo'+(prazos>1?'s':'')+'</span>':'')+'<button class="btn-danger" onclick="event.stopPropagation();del(\'clientes\','+i+')"><i class="ti ti-trash"></i></button></div></div>'+(cl.obs?'<div style="font-size:12px;color:var(--text3);margin-top:6px;border-top:1px solid var(--border);padding-top:6px">'+cl.obs+'</div>':'')+'</div>';
+  }).join('');
+}
+
+function renderFinanceiro(){
+  var rec=_data.financeiro.filter(function(f){return f.status==='recebido'}).reduce(function(s,f){return s+parseFloat(f.valor||0)},0);
+  var pen=_data.financeiro.filter(function(f){return f.status==='pendente'}).reduce(function(s,f){return s+parseFloat(f.valor||0)},0);
+  document.getElementById('fin-rec').textContent='R$ '+rec.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('fin-pen').textContent='R$ '+pen.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  var c=document.getElementById('fin-list');
+  if(!_data.financeiro.length){c.innerHTML='<div class="empty">Nenhum lançamento</div>';return;}
+  c.innerHTML=_data.financeiro.map(function(f,i){
+    return '<div class="fin-row"><div><div style="font-size:13px;color:var(--text)">'+f.desc+'</div><div style="font-size:11px;color:var(--text3)">'+f.cliente+(f.data?' — '+fmtDate(f.data):'')+'</div></div><div class="row"><span style="font-size:14px;font-weight:500;color:'+(f.status==='recebido'?'var(--success)':'var(--warn)')+'">R$ '+parseFloat(f.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span><span class="badge '+(f.status==='recebido'?'badge-green':'badge-warn')+'">'+f.status+'</span><button class="btn-danger" onclick="del(\'financeiro\','+i+')"><i class="ti ti-trash"></i></button></div></div>';
+  }).join('');
+}
+
+function del(col,i){if(!confirm('Remover este item?'))return;_data[col].splice(i,1);save();render();}
+
+function openCliente(i){
+  var cl=_data.clientes[i];
+  var prazos=_data.prazos.filter(function(p){return p.cliente.toLowerCase()===cl.nome.toLowerCase()});
+  var body='<h3><i class="ti ti-user"></i> '+cl.nome+'</h3>';
+  body+='<div style="font-size:13px;color:var(--text2);margin-bottom:10px">'+cl.email+(cl.tel?' &nbsp;|&nbsp; '+cl.tel:'')+'<br><span class="badge badge-gray">'+cl.area+'</span></div>';
+  if(cl.obs)body+='<div style="font-size:12px;color:var(--text3);margin-bottom:10px">'+cl.obs+'</div>';
+  body+='<div class="divider"></div><div style="font-size:12px;color:var(--text3);margin-bottom:6px">Prazos vinculados</div>';
+  if(prazos.length){body+=prazos.map(function(p){return'<div style="font-size:12px;color:var(--text2);margin-bottom:4px"><span class="badge badge-purple">'+p.tipo+'</span> '+fmtDate(p.data)+' <span class="tag">'+p.nproc+'</span><span class="tag">'+p.fase+'</span></div>'}).join('');}
+  else body+='<div style="font-size:12px;color:var(--text3)">Nenhum prazo cadastrado</div>';
+  body+='<div class="divider"></div><div style="text-align:right"><button class="btn-sm" onclick="closeModal()">Fechar</button></div>';
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal').style.display='flex';
+}
+
+function openModal(tipo){
+  var html='';
+  if(tipo==='tarefa'){
+    html='<h3>Nova tarefa</h3><div class="form-row"><input type="text" class="stretch" id="f-texto" placeholder="Descrição da tarefa..."></div><div class="form-row"><input type="text" style="flex:1" id="f-resp" placeholder="Responsável" value="'+_u+'"><input type="date" style="flex:1" id="f-prazo-t"></div><div style="text-align:right;margin-top:6px"><button class="btn-sm" style="margin-right:6px" onclick="closeModal()">Cancelar</button><button class="btn-add" onclick="saveTarefa()">Salvar</button></div>';
+  }else if(tipo==='prazo'){
+    html='<h3>Novo prazo processual</h3><div class="form-row"><input type="text" class="stretch" id="f-nproc" placeholder="Nº do processo"></div><div class="form-row"><input type="text" style="flex:1" id="f-cliente" placeholder="Cliente"><input type="date" style="flex:1" id="f-data"></div><div class="form-row"><select style="flex:1" id="f-tipo"><option value="">Tipo de peça...</option><option>Apelação</option><option>Habeas Corpus</option><option>Memoriais</option><option>Razões de Apelação</option><option>Contrarrazões</option><option>Recurso Especial</option><option>Embargos de Declaração</option><option>Agravo</option><option>Outro</option></select><select style="flex:1" id="f-fase"><option value="">Fase...</option><option>1º grau</option><option>TJGO</option><option>STJ</option><option>STF</option><option>Investigação</option></select></div><div class="form-row"><input type="text" class="stretch" id="f-resp-p" placeholder="Responsável" value="'+_u+'"></div><div style="text-align:right;margin-top:6px"><button class="btn-sm" style="margin-right:6px" onclick="closeModal()">Cancelar</button><button class="btn-add" onclick="savePrazo()">Salvar</button></div>';
+  }else if(tipo==='audiencia'){
+    html='<h3>Nova audiência</h3><div class="form-row"><input type="text" class="stretch" id="f-cliente-a" placeholder="Cliente"></div><div class="form-row"><input type="text" style="flex:1" id="f-nproc-a" placeholder="Nº do processo"><input type="date" style="flex:1" id="f-data-a"><input type="time" style="width:90px" id="f-hora-a"></div><div class="form-row"><input type="text" style="flex:1" id="f-vara" placeholder="Vara / Comarca"><select style="flex:1" id="f-tipo-a"><option>Instrução</option><option>Julgamento</option><option>Conciliação</option><option>Interrogatório</option><option>Oitiva</option><option>Outro</option></select></div><div style="text-align:right;margin-top:6px"><button class="btn-sm" style="margin-right:6px" onclick="closeModal()">Cancelar</button><button class="btn-add" onclick="saveAudiencia()">Salvar</button></div>';
+  }else if(tipo==='cliente'){
+    html='<h3>Novo cliente</h3><div class="form-row"><input type="text" class="stretch" id="f-cnome" placeholder="Nome completo"></div><div class="form-row"><input type="text" style="flex:1" id="f-cemail" placeholder="E-mail"><input type="text" style="flex:1" id="f-ctel" placeholder="Telefone"></div><div class="form-row"><select style="flex:1" id="f-carea"><option>Penal</option><option>Cível</option><option>Trabalhista</option><option>Família</option><option>Outro</option></select></div><div class="form-row"><textarea id="f-cobs" style="width:100%;height:60px;resize:none" placeholder="Observações / documentos relevantes..."></textarea></div><div style="text-align:right;margin-top:6px"><button class="btn-sm" style="margin-right:6px" onclick="closeModal()">Cancelar</button><button class="btn-add" onclick="saveCliente()">Salvar</button></div>';
+  }else if(tipo==='financeiro'){
+    html='<h3>Lançamento financeiro</h3><div class="form-row"><input type="text" class="stretch" id="f-fdesc" placeholder="Descrição (ex: Honorários HC)"></div><div class="form-row"><input type="text" style="flex:1" id="f-fcliente" placeholder="Cliente"><input type="text" style="width:110px" id="f-fvalor" placeholder="Valor (R$)"></div><div class="form-row"><input type="date" style="flex:1" id="f-fdata"><select style="flex:1" id="f-fstatus"><option value="pendente">Pendente</option><option value="recebido">Recebido</option></select></div><div style="text-align:right;margin-top:6px"><button class="btn-sm" style="margin-right:6px" onclick="closeModal()">Cancelar</button><button class="btn-add" onclick="saveFinanceiro()">Salvar</button></div>';
+  }
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('modal').style.display='flex';
+}
+
+function closeModal(){document.getElementById('modal').style.display='none';}
+function closeModalOutside(e){if(e.target.id==='modal')closeModal();}
+function v(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+
+function saveTarefa(){var t=v('f-texto');if(!t)return;_data.tarefas.push({texto:t,resp:v('f-resp'),prazo:v('f-prazo-t'),done:false,usuario:_u});save();closeModal();render();}
+function savePrazo(){var c=v('f-cliente'),d=v('f-data');if(!c||!d)return;_data.prazos.push({cliente:c,data:d,nproc:v('f-nproc'),tipo:v('f-tipo')||'Peça',fase:v('f-fase')||'—',resp:v('f-resp-p'),ok:false,usuario:_u});save();closeModal();render();}
+function saveAudiencia(){var c=v('f-cliente-a'),d=v('f-data-a');if(!c||!d)return;_data.audiencias.push({cliente:c,data:d,hora:v('f-hora-a'),vara:v('f-vara'),tipo:v('f-tipo-a'),nproc:v('f-nproc-a'),usuario:_u});save();closeModal();render();}
+function saveCliente(){var n=v('f-cnome');if(!n)return;_data.clientes.push({nome:n,email:v('f-cemail'),tel:v('f-ctel'),area:v('f-carea')||'Penal',obs:v('f-cobs'),usuario:_u});save();closeModal();render();}
+function saveFinanceiro(){var d=v('f-fdesc');if(!d)return;var raw=v('f-fvalor').replace(',','.');_data.financeiro.push({desc:d,cliente:v('f-fcliente'),valor:parseFloat(raw)||0,data:v('f-fdata'),status:v('f-fstatus')||'pendente',usuario:_u});save();closeModal();render();}
+
+render();
+</script>
+</body>
+</html>
